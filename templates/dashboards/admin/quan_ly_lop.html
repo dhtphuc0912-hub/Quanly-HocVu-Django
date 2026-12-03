@@ -1,0 +1,154 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Quản Lý Lớp Học{% endblock %}
+
+{% block dash_content %}
+<div class="card border-0 rounded-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+        <h5 class="mb-0 text-dark fw-bold">Danh sách lớp</h5>
+        <button type="button" class="btn btn-success rounded-0 px-4 fw-bold" style="background-color: #198754;"
+            data-bs-toggle="modal" data-bs-target="#modalThemLop" onclick="moModalThemMoi()">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="row mb-4">
+            <div class="col-md-5">
+                <form method="GET" action="">
+                    <div class="input-group">
+                        <input type="text" name="tim_kiem" class="form-control rounded-0 border"
+                            placeholder="Tìm tên lớp hoặc mã ..." style="background-color: #fcfcfc;" value="{{ request.GET.tim_kiem }}">
+                        <button class="btn btn-info text-white rounded-0 px-4 fw-bold" type="submit"
+                            style="background-color: #00c0ef; border-color: #00c0ef;">
+                            Tìm kiếm
+                        </button>
+                        <a href="{% url 'quan_ly_lop' %}" class="btn btn-outline-danger bg-white rounded-0 px-3 fw-bold border">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="text-dark small bg-light">
+                    <tr class="text-center fw-bold">
+                        <th width="8%">STT</th>
+                        <th width="20%">Mã lớp</th>
+                        <th class="text-start">Tên lớp</th>
+                        <th width="25%">Thuộc Khoa</th> <th width="15%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lop in danh_sach_lop %}
+                    <tr>
+                        <td class="text-center text-muted">{{forloop.counter}}</td>
+                        
+                        <td class="text-center fw-bold {% if not lop.trangThai %}text-danger{% else %}text-dark{% endif %}">{{lop.maLop}}</td>
+                        <td class="ps-3 fw-bold {% if not lop.trangThai %}text-danger{% endif %}">{{lop.tenLop}}</td>
+                        
+                        <td class="text-center">{{lop.maKhoa.tenKhoa}}</td>
+                        
+                        <td class="text-center p-2">
+                            <div class="d-flex justify-content-center gap-1">
+                                <button type="button" class="btn btn-primary rounded-0 px-3 py-1 fw-bold small" 
+                                        style="background-color: #004a99; border: none; font-size: 11px;"
+                                        data-bs-toggle="modal" data-bs-target="#modalThemLop"
+                                        onclick="moModalSua('{{ lop.maLop }}', '{{ lop.tenLop }}', '{{ lop.maKhoa_id }}')">
+                                    Sửa
+                                </button>
+                                
+                                <form method="POST" action="" class="m-0 p-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action_type" value="toggle_status">
+                                    <input type="hidden" name="ma_lop" value="{{ lop.maLop }}">
+                                    <button type="submit" class="btn rounded-0 px-3 py-1 fw-bold small {% if lop.trangThai %}btn-danger{% else %}btn-success{% endif %}" 
+                                            style="border: none; font-size: 11px;">
+                                        {% if lop.trangThai %}Ẩn{% else %}Khôi phục{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu! </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalThemLop" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold">Thêm mới thông tin lớp</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" id="action_type" value="add">
+                
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Mã lớp *</label>
+                        <input type="text" class="form-control rounded-0 border" name="ma_lop" id="in_ma_lop" placeholder="VD: CDTH22" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Tên lớp *</label>
+                        <input type="text" class="form-control rounded-0 border" name="ten_lop" id="in_ten_lop" placeholder="VD: Cao đẳng Tin học 22" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Thuộc Khoa *</label>
+                        <select class="form-select rounded-0 border" name="ma_khoa" id="in_ma_khoa" required>
+                            <option value="">-- Chọn Khoa quản lý --</option>
+                            {% for khoa in danh_sach_khoa %}
+                                <option value="{{ khoa.maKhoa }}">{{ khoa.tenKhoa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 d-flex justify-content-start">
+                    <button type="submit" class="btn btn-info text-white rounded-0 px-4 fw-bold shadow-sm"
+                        style="background-color: #00c0ef; border-color: #00c0ef;">
+                        Lưu thông tin
+                    </button>
+                    <button type="button" class="btn btn-danger rounded-0 px-4 fw-bold shadow-sm"
+                        data-bs-dismiss="modal">
+                        Huỷ bỏ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function moModalThemMoi() {
+        document.querySelector('#modalThemLop .modal-title').innerText = "Thêm mới thông tin lớp";
+        document.getElementById('action_type').value = "add";
+        
+        document.getElementById('in_ma_lop').readOnly = false;
+        document.getElementById('in_ma_lop').value = "";
+        document.getElementById('in_ten_lop').value = "";
+        document.getElementById('in_ma_khoa').value = "";
+    }
+
+    function moModalSua(maLop, tenLop, maKhoa) {
+        document.querySelector('#modalThemLop .modal-title').innerText = "Cập nhật thông tin lớp";
+        document.getElementById('action_type').value = "edit";
+        
+        document.getElementById('in_ma_lop').value = maLop;
+        document.getElementById('in_ma_lop').readOnly = true; 
+        
+        document.getElementById('in_ten_lop').value = tenLop;
+        document.getElementById('in_ma_khoa').value = maKhoa;
+    }
+</script>
+
+{% endblock dash_content %}

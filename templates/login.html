@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+    {% if messages %}
+    <div id="message-container" class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm border-0 mb-4"
+            role="alert">
+            <div class="d-flex align-items-center">
+                <i
+                    class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %} me-2"></i>
+                <div>{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white text-center py-4 border-0">
+                    <h2 class="text-primary fw-bold mb-0">🎓 CAO THẮNG</h2>
+                    <small class="text-muted text-uppercase fw-semibold" style="letter-spacing: 1px;">Cổng thông tin đào tạo</small>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control bg-light border-0" id="floatingUser" name="username" placeholder="Mã số" required>
+                            <label for="floatingUser" id="labelUser">Tài khoản</label>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control bg-light border-0" id="floatingPassword" name="password" placeholder="Mật khẩu" required>
+                            <label for="floatingPassword">Mật khẩu</label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-3">Đăng Nhập</button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="#" class="text-decoration-none small text-muted">Quên mật khẩu?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <p class="text-center text-muted mt-4 small">© 2026 - Trường Cao đẳng Kỹ thuật Cao Thắng</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Logic thay đổi label khi chuyển Tab
+    function setType(type) {
+        const label = document.getElementById('labelUser');
+        const input = document.getElementById('floatingUser');
+        if(type === 'SV') {
+            label.innerText = 'Nhập Mã Sinh Viên';
+            input.placeholder = 'Mã sinh viên';
+        } else {
+            label.innerText = 'Nhập Mã Giảng Viên';
+            input.placeholder = 'Mã cán bộ';
+        }
+    }
+</script>
+{% endblock %}

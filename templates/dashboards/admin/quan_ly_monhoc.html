@@ -1,0 +1,229 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block extra_css %}
+{{ block.super }} <style>
+    /* Chỉnh sửa bảng cho hiện đại hơn */
+    .table thead th {
+        background-color: #f8f9fc;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e3e6f0;
+    }
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: 0.2s;
+    }
+    /* Badge tín chỉ gọn gàng */a
+    .badge-tc {
+        background-color: #eaf2ff;
+        color: #212529;
+        border: 1px solid #d0e3ff;
+        font-weight: 600;
+        padding: 5px 12px;
+    }
+</style>
+{% endblock %}
+
+{% block dash_title %}Quản Lý Danh Mục Môn Học{% endblock %}
+
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-dark mb-0"></h4>
+    <button type="button" class="btn btn-success rounded-0 px-4 fw-bold" 
+            style="background-color: #198754;" 
+            data-bs-toggle="modal" 
+            data-bs-target="#modalMonHoc"
+            onclick="moModalThemMoi()">
+            Thêm mới
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm rounded-0 mb-4">
+    <div class="card-body p-4 bg-white border">
+        <form method="GET" action="">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Mã môn học</label>
+    <select class="form-select rounded-0 border" name="search_ma">
+        <option value="">-- Tất cả Mã --</option>
+        {% for mh in tat_ca_mon_hoc %}
+            <option value="{{ mh.maMon }}" {% if request.GET.search_ma == mh.maMon %}selected{% endif %}>
+                {{ mh.maMon }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="col-md-5">
+    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Tên môn học</label>
+    <select class="form-select rounded-0 border" name="search_ten">
+        <option value="">-- Tất cả Tên môn --</option>
+        {% for mh in tat_ca_mon_hoc %}
+            <option value="{{ mh.tenMon }}" {% if request.GET.search_ten == mh.tenMon %}selected{% endif %}>
+                {{ mh.tenMon }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Số tín chỉ</label>
+                    <select class="form-select rounded-0 border" name="search_tc">
+                        <option value="">-- Tất cả --</option>
+                        <option value="1">1 Tín chỉ</option>
+                        <option value="2">2 Tín chỉ</option>
+                        <option value="3">3 Tín chỉ</option>
+                        <option value="4">4 Tín chỉ</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 rounded-0 fw-bold shadow-sm">
+                        <i class="bi bi-search me-2"></i> TÌM KIẾM
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-0">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-dark">
+            <i class="bi bi-table me-2 text-primary"></i>DANH SÁCH MÔN HỌC HIỆN TẠI
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr class="text-center fw-bold">
+                        <th width="5%">STT</th>
+                        <th width="15%">Mã Môn</th>
+                        <th class="text-start">Tên Môn Học</th>
+                        <th width="15%">Số Tín Chỉ</th>
+                        <th width="10%">Trạng Thái</th>
+                        <th width="12%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody >
+    {% for mh in danh_sach_mh %}
+    <tr>
+        <td class="text-center text-muted">{{ forloop.counter }}</td>
+        <td class="text-center fw-bold text-primary">{{ mh.maMon }}</td>
+        <td class="fw-bold ps-3">{{ mh.tenMon }}</td>
+        <td class="text-center">
+    <span class="badge badge-tc text-dark rounded-pill">{{ mh.soTinChi }} Tín chỉ</span>
+</td>
+        <td class="text-center">
+            {% if mh.trangThai %}
+                <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3">Đang dạy</span>
+            {% else %}
+                <span class="badge bg-danger-subtle text-danger border border-danger rounded-pill px-3">Ngưng dạy</span>
+            {% endif %}
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-outline-primary btn-sm px-3 py-1 fw-bold me-1" title="Sửa"
+        data-bs-toggle="modal" 
+        data-bs-target="#modalMonHoc"
+        onclick="moModalSua('{{ mh.maMon }}', '{{ mh.tenMon }}', '{{ mh.soTinChi|default:'0' }}', '{{ mh.trangThai|yesno:'1,0' }}')">
+    <i class="bi bi-pencil-square me-1"></i> Sửa
+</button>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6" class="text-center text-muted py-4">Chưa có môn học nào trong cơ sở dữ liệu!</td>
+    </tr>
+    {% endfor %}
+</tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalMonHoc" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-bottom-0">
+                <h6 class="modal-title fw-bold text-uppercase" id="modalTitle">Thêm môn học mới</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" id="action_type" value="add">
+                
+                <div class="modal-body p-4 bg-white">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Mã môn học <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control rounded-0 border" id="in_maMon" name="maMon" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Tên môn học <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control rounded-0 border" id="in_tenMon" name="tenMon" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold text-muted">Số tín chỉ</label>
+                            <input type="number" min="1" max="10" class="form-control rounded-0 border" id="in_soTinChi" name="soTinChi">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold text-muted">Trạng thái</label>
+                            <select class="form-select rounded-0 border" id="in_trangThai" name="trangThai">
+                                <option value="1">Đang giảng dạy</option>
+                                <option value="0">Ngưng giảng dạy</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer border-top-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-primary rounded-0 fw-bold w-100 py-2 shadow-sm" id="btnSubmit">
+                        XÁC NHẬN LƯU
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function moModalThemMoi() {
+        document.getElementById('modalTitle').innerText = "THÊM MÔN HỌC MỚI";
+        document.getElementById('action_type').value = "add";
+        
+        // Mở khóa cho phép nhập mã môn khi thêm mới
+        document.getElementById('in_maMon').readOnly = false;
+        
+        // Xóa trắng dữ liệu cũ
+        document.getElementById('in_maMon').value = "";
+        document.getElementById('in_tenMon').value = "";
+        document.getElementById('in_soTinChi').value = "3";
+        document.getElementById('in_trangThai').value = "1";
+    }
+
+    function moModalSua(maMon, tenMon, soTinChi, trangThai) {
+        // 1. Đổi tiêu đề Popup
+        document.getElementById('modalTitle').innerText = "SỬA MÔN HỌC";
+        document.getElementById('action_type').value = "edit";
+        
+        // 2. Điền dữ liệu và KHÓA ô Mã Môn (không cho sửa)
+        document.getElementById('in_maMon').value = maMon;
+        document.getElementById('in_maMon').readOnly = true; 
+        
+        // 3. Điền sẵn dữ liệu vào các ô còn lại
+        document.getElementById('in_tenMon').value = tenMon;
+        document.getElementById('in_soTinChi').value = soTinChi;
+        document.getElementById('in_trangThai').value = trangThai;
+    }
+</script>
+
+{% endblock dash_content %}

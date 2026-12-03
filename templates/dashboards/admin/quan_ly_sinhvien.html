@@ -1,0 +1,336 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Quản Lý Sinh Viên{% endblock %}
+
+{% block dash_content %}
+
+
+<div class="card border-0 rounded-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+        <h5 class="mb-0 text-dark fw-bold">Danh sách sinh viên</h5>
+        <button type="button" class="btn btn-success rounded-0 px-4 fw-bold" style="background-color: #198754;" data-bs-toggle="modal" data-bs-target="#modalThemSV">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body p-4">
+        
+        <div class="bg-light p-3 border mb-4">
+            <form method="GET" action="">
+    <div class="d-flex justify-content-end mb-3 gap-2">
+        <a href="{% url 'export_sinhvien_excel' %}?loc_ma_sv={{ request.GET.loc_ma_sv }}&loc_ten_sv={{ request.GET.loc_ten_sv }}&loc_khoa={{ request.GET.loc_khoa }}&loc_lop={{ request.GET.loc_lop }}&loc_ngay_sinh={{ request.GET.loc_ngay_sinh }}" 
+           class="btn btn-success rounded-0 px-3 fw-bold small shadow-sm" style="background-color: #198754; font-size: 13px;">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+        </a>
+    </div>
+
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select class="form-select rounded-0 border" name="loc_khoa">
+                <option value="">-- Tất cả Khoa --</option>
+                {% for khoa in danh_sach_khoa %}
+                    <option value="{{ khoa.maKhoa }}" {% if request.GET.loc_khoa == khoa.maKhoa %}selected{% endif %}>
+                        {{ khoa.tenKhoa }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select rounded-0 border" name="loc_lop">
+                <option value="">-- Tất cả Lớp --</option>
+                {% for lop in danh_sach_lop %}
+                    <option value="{{ lop.maLop }}" {% if request.GET.loc_lop == lop.maLop %}selected{% endif %}>
+                        {{ lop.tenLop }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="loc_ma_sv" class="form-control rounded-0 border" placeholder="Mã SV..." value="{{ request.GET.loc_ma_sv }}">
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="loc_ten_sv" class="form-control rounded-0 border" placeholder="Tên SV..." value="{{ request.GET.loc_ten_sv }}">
+        </div>
+
+        <div class="col-12 mt-3">
+            <div class="d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-info text-white rounded-0 px-4 fw-bold shadow-sm" style="background-color: #00c0ef; border-color: #00c0ef;">
+                    <i class="bi bi-search me-1"></i> Tìm kiếm
+                </button>
+                <a href="{% url 'quan_ly_sinh_vien' %}" class="btn btn-outline-danger bg-white rounded-0 px-4 fw-bold shadow-sm">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Reset
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="text-dark small bg-light">
+                    <tr class="text-center fw-bold">
+                        <th width="5%">STT</th>
+                        <th width="12%">Mã SV</th>
+                        <th class="text-start">Tên sinh viên</th>
+                        <th width="12%">Ngày sinh</th>
+                        <th width="15%">Lớp</th>
+                        <th width="15%">Khoa</th>
+                        <th width="15%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% for sv in danh_sach_sv %}
+                        <td class="text-center text-muted">{{forloop.counter}}</td>
+                        <td class="text-center fw-bold {% if sv.maSV.trangThai %}text-dark{% else %}text-danger{% endif %}">
+    {{ sv.maSV_id }}
+</td>
+<td class="ps-3 fw-bold {% if sv.maSV.trangThai %}text-dark{% else %}text-danger{% endif %}">
+    {{ sv.hoTen }}
+</td>
+<td class="text-center">{{sv.ngaySinh|date:"d/m/Y"}}</td>
+<td class="text-center">{{sv.maLop.tenLop}}</td>
+<td class="text-center">{{ sv.maLop.maKhoa.tenKhoa|default:"-" }}</td>
+
+<td class="text-center p-2">
+    <div class="d-flex justify-content-center gap-1">
+        
+        <button type="button" class="btn btn-info text-white rounded-0 px-2 py-1 fw-bold small" 
+        style="background-color: #00c0ef; border: none; font-size: 11px;"
+        data-bs-toggle="modal" data-bs-target="#modalXemChiTietSV"
+        onclick="moModalXem(
+            '{{ sv.maSV_id }}', 
+            '{{ sv.hoTen }}', 
+            '{{ sv.ngaySinh|date:'d/m/Y' }}', 
+            '{{ sv.gioiTinh }}', 
+            '{{ sv.soDienThoai|default:'' }}', 
+            '{{ sv.email|default:'' }}', 
+            '{{ sv.soCMND|default:'' }}', 
+            '{{ sv.diaChi|default:'' }}', 
+            '{{ sv.maLop.tenLop|default:'' }}', 
+            '{{ sv.maLop.maKhoa.tenKhoa|default:'' }}', 
+            '{{ sv.maSV.trangThai|yesno:'True,False' }}'
+        )">
+    Xem
+</button>
+        
+        <button type="button" class="btn btn-primary rounded-0 px-2 py-1 fw-bold small" 
+                style="background-color: #004a99; border: none; font-size: 11px;"
+                data-bs-toggle="modal" data-bs-target="#modalThemSV"
+                onclick="moModalSua('{{ sv.maSV_id }}', '{{ sv.hoTen }}', '{{ sv.ngaySinh|date:'Y-m-d' }}', '{{ sv.gioiTinh }}', '{{ sv.soDienThoai|default:'' }}', '{{ sv.email|default:'' }}', '{{ sv.diaChi|default:'' }}', '{{ sv.maLop_id|default:'' }}', '{{ sv.soCMND|default:'' }}')">
+                Sửa
+        </button>
+        
+        <form method="POST" action="" class="m-0 p-0">
+            {% csrf_token %}
+            <input type="hidden" name="action_type" value="toggle_status">
+            <input type="hidden" name="ma_sv" value="{{ sv.maSV_id }}">
+            <button type="submit" class="btn rounded-0 px-2 py-1 fw-bold small {% if sv.maSV.trangThai %}btn-danger{% else %}btn-success{% endif %}" 
+                    style="border: none; font-size: 11px;">
+                {% if sv.maSV.trangThai %}Ẩn{% else %}Khôi phục{% endif %}
+            </button>
+        </form>
+        
+    </div>
+</td>
+                    </tr>
+                     {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu! </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalThemSV" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold">Thêm mới thông tin sinh viên</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" id="action_type" value="add">
+                
+                <div class="modal-body p-4 bg-white">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Mã sinh viên *</label>
+                            <input type="text" class="form-control rounded-0 border" name="ma_sv" id="in_ma_sv" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Tên sinh viên *</label>
+                            <input type="text" class="form-control rounded-0 border" name="ten_sv" id="in_ten_sv" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Ngày sinh *</label>
+                            <input type="date" class="form-control rounded-0 border" name="ngay_sinh" id="in_ngay_sinh" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Giới tính *</label>
+                            <select class="form-select rounded-0 border" name="gioi_tinh" id="in_gioi_tinh">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Số điện thoại</label>
+                            <input type="text" class="form-control rounded-0 border" name="sdt" id="in_sdt">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Email</label>
+                            <input type="email" class="form-control rounded-0 border" name="email" id="in_email">
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Địa chỉ thường trú</label>
+                            <textarea class="form-control rounded-0 border" name="dia_chi" id="in_dia_chi" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Thuộc Lớp *</label>
+                            <select class="form-select rounded-0 border" name="ma_lop" id="in_ma_lop" required>
+                                <option value="">-- Chọn Lớp --</option>
+                                {% for lop in danh_sach_lop %}
+                                    <option value="{{ lop.maLop }}">{{ lop.tenLop }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Số CMND/CCCD</label>
+                            <input type="text" class="form-control rounded-0 border" name="cmnd" id="in_cmnd" pattern="[0-9]*" placeholder="Nhập CMND/CCCD...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 d-flex justify-content-start">
+                    <button type="submit" class="btn btn-info text-white rounded-0 px-4 fw-bold shadow-sm" style="background-color: #00c0ef; border-color: #00c0ef;">Lưu thông tin</button>
+                    <button type="button" class="btn btn-danger rounded-0 px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Huỷ bỏ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalXemChiTietSV" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header bg-light border-bottom">
+                <h6 class="modal-title fw-bold text-uppercase mx-auto">Thông Tin Sinh Viên Chi Tiết</h6>
+                <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+    <div class="row g-0">
+        <div class="col-md-4 bg-light border-end p-5 text-center d-flex flex-column justify-content-center align-items-center">
+            <img src="https://via.placeholder.com/150" id="xem_anh" class="rounded-circle mb-3 border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
+            <h4 class="fw-bold mb-1 text-primary" id="xem_ten_header">Họ tên sinh viên</h4>
+            <p class="text-dark fw-bold mb-1" id="xem_ma_header">MSV: 0000000</p>
+            <p class="text-muted small mb-2" id="xem_khoa_header">Khoa: ...</p>
+            <div id="xem_trang_thai">
+                </div>
+        </div>
+        
+        <div class="col-md-8 p-5">
+            <h6 class="fw-bold text-uppercase border-bottom pb-2 mb-4 text-secondary">Thông tin liên hệ & Cá nhân</h6>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Ngày sinh</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_ngay_sinh">...</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Giới tính</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_gioi_tinh">...</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Số điện thoại</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_sdt">...</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Email</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_email">...</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Số CMND/CCCD</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_cmnd">...</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Lớp Học</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_lop_hoc">...</p>
+                </div>
+                <div class="col-md-12">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Địa chỉ thường trú</label>
+                    <p class="mb-0 fw-bold text-dark fs-6" id="xem_dia_chi">...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // 1. HÀM XEM CHI TIẾT
+    function moModalXem(maSV, ten, ngaySinh, gioiTinh, sdt, email, cmnd, diaChi, lop, khoa, trangThai) {
+        // Cột trái
+        document.getElementById('xem_ten_header').innerText = ten;
+        document.getElementById('xem_ma_header').innerText = "MSV: " + maSV;
+        document.getElementById('xem_khoa_header').innerText = "Khoa: " + (khoa ? khoa : "Chưa cập nhật");
+        
+        // Xử lý Badge Trạng thái
+        let badgeHTML = trangThai === 'True' 
+            ? '<span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">Đang hoạt động</span>' 
+            : '<span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2 rounded-pill">Đã khóa tài khoản</span>';
+        document.getElementById('xem_trang_thai').innerHTML = badgeHTML;
+
+        // Cột phải
+        document.getElementById('xem_ngay_sinh').innerText = ngaySinh ? ngaySinh : "Trống";
+        document.getElementById('xem_gioi_tinh').innerText = gioiTinh ? gioiTinh : "Trống";
+        document.getElementById('xem_sdt').innerText = sdt ? sdt : "Trống";
+        document.getElementById('xem_email').innerText = email ? email : "Trống";
+        document.getElementById('xem_cmnd').innerText = cmnd ? cmnd : "Trống";
+        document.getElementById('xem_lop_hoc').innerText = lop ? lop : "Chưa có lớp";
+        document.getElementById('xem_dia_chi').innerText = diaChi ? diaChi : "Trống";
+    }
+
+    // 2. HÀM THÊM MỚI (Làm sạch form)
+    function moModalThemMoi() {
+        document.querySelector('#modalThemSV .modal-title').innerText = "Thêm mới thông tin sinh viên";
+        document.getElementById('action_type').value = "add";
+        
+        document.getElementById('in_ma_sv').readOnly = false;
+        document.getElementById('in_ma_sv').value = "";
+        document.getElementById('in_ten_sv').value = "";
+        document.getElementById('in_ngay_sinh').value = "";
+        document.getElementById('in_gioi_tinh').value = "Nam";
+        document.getElementById('in_sdt').value = "";
+        document.getElementById('in_email').value = "";
+        document.getElementById('in_dia_chi').value = "";
+        document.getElementById('in_ma_lop').value = "";
+        document.getElementById('in_cmnd').value = "";
+    }
+
+    // 3. HÀM SỬA (Đổ dữ liệu vào form)
+    // Đã thêm biến CMND vào hàm để gọi
+    function moModalSua(maSV, ten, ngaySinh, gioiTinh, sdt, email, diaChi, maLop, cmnd) {
+        document.querySelector('#modalThemSV .modal-title').innerText = "Cập nhật thông tin sinh viên";
+        document.getElementById('action_type').value = "edit";
+        
+        // Khóa mã SV không cho sửa
+        document.getElementById('in_ma_sv').value = maSV;
+        document.getElementById('in_ma_sv').readOnly = true; 
+        
+        document.getElementById('in_ten_sv').value = ten;
+        document.getElementById('in_ngay_sinh').value = ngaySinh; // Format phải là YYYY-MM-DD
+        document.getElementById('in_gioi_tinh').value = gioiTinh;
+        document.getElementById('in_sdt').value = sdt;
+        document.getElementById('in_email').value = email;
+        document.getElementById('in_dia_chi').value = diaChi;
+        document.getElementById('in_ma_lop').value = maLop;
+        document.getElementById('in_cmnd').value = cmnd;
+    }
+</script>
+
+{% endblock dash_content %}

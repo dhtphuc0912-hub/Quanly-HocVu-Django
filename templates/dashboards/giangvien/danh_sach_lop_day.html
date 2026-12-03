@@ -1,0 +1,126 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* Hiệu ứng tương tác cho thẻ Lớp học */
+    .class-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .class-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+    }
+
+    /* Thanh màu trang trí trên đầu thẻ */
+    .card-top-accent {
+        height: 6px;
+        background: linear-gradient(90deg, #0d6efd 0%, #00c0ef 100%);
+    }
+
+    .icon-box {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fc;
+        border-radius: 8px;
+        color: #4e73df;
+    }
+</style>
+{% endblock %}
+
+{% block dash_title %}Các Lớp Đang Giảng Dạy{% endblock %}
+
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Lớp Học Phần Phụ Trách</h5>
+        <p class="text-muted small mb-0">Giảng viên: {{ ten_giang_vien|default:"Đang tải..." }}</p>
+    </div>
+
+    <form method="GET" action="{% url 'danh_sach_lop_day' %}" class="d-flex gap-2 mb-0">
+        <select name="hoc_ky" class="form-select bg-white shadow-sm border-0 fw-bold text-primary" style="width: auto;">
+            <option value="HK1_2526" {% if hoc_ky_hien_tai == 'HK1_2526' %}selected{% endif %}>Học kỳ 1 - Năm học
+                2025-2026</option>
+            <option value="HK2_2526" {% if hoc_ky_hien_tai == 'HK2_2526' or not hoc_ky_hien_tai %}selected{% endif %}>Học
+                kỳ 2 - Năm học 2025-2026</option>
+        </select>
+        <button type="submit" class="btn btn-primary shadow-sm"><i class="bi bi-filter"></i> Lọc</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    {% for lop in classes %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card class-card shadow-sm h-100 bg-white {% if lop.da_khoa %}opacity-75{% endif %}">
+
+            <div class="card-top-accent" {% if lop.da_khoa %}style="background: #6c757d;" {% endif %}></div>
+
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+
+                    {% if lop.da_khoa %}
+                    <a href="{% url 'nhap_diem_lop' lhp_id=lop.ma_lhp %}"
+                        class="btn btn-outline-secondary fw-bold w-100 py-2 shadow-sm">
+                        <i class="bi bi-eye-fill me-2"></i> XEM LẠI BẢNG ĐIỂM
+                    </a>
+                    {% else %}
+                    <a href="{% url 'nhap_diem_lop' lhp_id=lop.ma_lhp %}"
+                        class="btn btn-primary fw-bold w-100 py-2 shadow-sm">
+                        <i class="bi bi-person-lines-fill me-2"></i> DANH SÁCH & NHẬP ĐIỂM
+                    </a>
+                    {% endif %}
+
+                </div>
+                <h5 class="fw-bold text-dark mb-1">{{ lop.ten_mon }}</h5>
+                <p class="text-muted small fw-bold mb-4">Lớp sinh viên: {{ lop.ma_lop }}</p>
+
+                <div class="d-flex flex-column gap-2 mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box me-3"><i class="bi bi-people-fill"></i></div>
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 11px; text-transform: uppercase;">Sĩ
+                                số</small>
+                            <span class="fw-bold text-dark">{{ lop.si_so }} Sinh viên</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box me-3"><i class="bi bi-calendar-event"></i></div>
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 11px; text-transform: uppercase;">Lịch
+                                học</small>
+                            <span class="fw-bold text-dark">{{ lop.lich_hoc_day_du|default:"Chưa cập nhật" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white border-top-0 p-4 pt-0">
+                {% if lop.da_khoa %}
+                <a href="{% url 'nhap_diem_lop' lhp_id=lop.pk %}"
+                    class="btn btn-outline-secondary fw-bold w-100 py-2 shadow-sm">
+                    <i class="bi bi-eye-fill me-2"></i> XEM LẠI BẢNG ĐIỂM
+                </a>
+                {% else %}
+                <a href="{% url 'nhap_diem_lop' lhp_id=lop.ma_lhp %}" class="btn btn-primary fw-bold w-100 py-2 shadow-sm">
+                    <i class="bi bi-person-lines-fill me-2"></i> DANH SÁCH & NHẬP ĐIỂM
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h5 class="text-muted">Chưa có lớp học phần nào được phân công trong học kỳ này.</h5>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

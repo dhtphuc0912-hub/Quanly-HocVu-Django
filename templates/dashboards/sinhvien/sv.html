@@ -1,0 +1,27 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_title %}Kết quả học tập{% endblock %}
+{% block dash_content %}
+<div class="alert alert-info border-0 shadow-sm">
+    <i class="bi bi-info-circle me-2"></i> Chào mừng bạn quay trở lại! Hãy kiểm tra điểm thi mới nhất bên dưới.
+</div>
+<div class="card border-0 shadow-sm p-4">
+    <table class="table table-borderless align-middle">
+        <thead>
+            <tr class="text-muted small">
+                <th>MÔN HỌC</th>
+                <th>ĐIỂM QT</th>
+                <th>ĐIỂM CK</th>
+                <th>TỔNG KẾT</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="border-bottom">
+                <td><div class="fw-bold">Cơ sở dữ liệu</div><div class="small text-muted">IT001</div></td>
+                <td>8.5</td>
+                <td>9.0</td>
+                <td><span class="badge bg-success">8.8</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* Ẩn viền input điểm cho gọn, chỉ hiện khi click vào */
+    .input-diem {
+        width: 60px;
+        text-align: center;
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-weight: 600;
+        color: #0d6efd;
+    }
+    .input-diem:focus {
+        border-color: #86b7fe;
+        background-color: #fff;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, .25);
+    }
+    /* Cuộn bảng điểm trong Modal nếu quá dài */
+    .modal-body-scroll {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block dash_title %}Tra Cứu & Quản Lý Điểm{% endblock %}
+
+{% block dash_content %}
+<div class="card border-0 shadow-sm rounded-0 mb-4">
+    <div class="card-body p-4 bg-white border">
+        <form method="GET" action="">
+            <div class="row g-3 align-items-end">
+                
+                <div class="col-md-3">
+                    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Khoa / Bộ môn</label>
+                    <select class="form-select rounded-0 border" name="search_khoa">
+                        <option value="">-- Tất cả Khoa --</option>
+                        {% for khoa in danh_sach_khoa %}
+                            <option value="{{ khoa.maKhoa }}" {% if request.GET.search_khoa == khoa.maKhoa %}selected{% endif %}>
+                                {{ khoa.tenKhoa }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Lớp Học</label>
+                    <select class="form-select rounded-0 border" name="search_lop">
+                        <option value="">-- Tất cả Lớp --</option>
+                        {% for lop in danh_sach_lop %}
+                            <option value="{{ lop.maLop }}" {% if request.GET.search_lop == lop.maLop %}selected{% endif %}>
+                                {{ lop.tenLop }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Mã số sinh viên (MSSV)</label>
+                    <input type="text" class="form-control rounded-0 border" name="search_mssv" placeholder="Nhập MSSV cần tìm..." value="{{ request.GET.search_mssv }}">
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-info text-white w-100 rounded-0 fw-bold shadow-sm" style="background-color: #00c0ef; border-color: #00c0ef;">
+                        <i class="bi bi-search me-1"></i> LỌC
+                    </button>
+                </div>
+
+            </div> 
+        </form>
+    </div> 
+</div>
+
+<div class="card border-0 shadow-sm rounded-0 mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-people me-2 text-primary"></i>DANH SÁCH SINH VIÊN</h6>
+        <span class="badge bg-light text-dark border fw-normal">Tìm thấy: {{ danh_sach_sv.count|default:"0" }} sinh viên</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered mb-0 align-middle">
+                <thead class="bg-light text-dark small text-uppercase">
+                    <tr class="text-center fw-bold" style="font-size: 12px;">
+                        <th width="5%">STT</th>
+                        <th width="15%">MSSV</th>
+                        <th class="text-start">Họ Tên Sinh Viên</th>
+                        <th width="15%">Lớp</th>
+                        <th width="15%">Trạng thái</th>
+                        <th width="15%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for sv in danh_sach_sv %}
+                    <tr>
+                        <td class="text-center text-muted">{{forloop.counter}}</td>
+                        <td class="text-center fw-bold text-primary">{{ sv.maSV_id }}</td>
+                        <td class="fw-bold ps-3">{{sv.hoTen}}</td>
+                        <td class="text-center">{{sv.maLop.tenLop}}</td>
+                        <td class="text-center">
+        {% if sv.trangThai %}
+            <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3">
+                Đang học
+            </span>
+        {% else %}
+            <span class="badge bg-danger-subtle text-danger border border-danger rounded-pill px-3">
+                Không học
+            </span>
+        {% endif %}
+    </td>
+                        <td class="text-center p-2">
+    <button type="button" class="btn btn-outline-primary rounded-0 px-3 py-1 fw-bold small" 
+            data-bs-toggle="modal" 
+            data-bs-target="#modalXemDiemDuyNhat"
+            onclick="xemDiemChiTiet('{{ sv.maSV_id }}', '{{ sv.hoTen }}', '{{ sv.maLop.tenLop }}')">
+        <i class="bi bi-card-list me-1"></i> Xem điểm
+    </button>
+</td>
+</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu sinh viên!</td>
+                    </tr>
+                    {% endfor %} 
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div> 
+
+<div class="modal fade text-start" id="modalXemDiemDuyNhat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered"> 
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-bottom-0">
+                <div>
+                    <h5 class="modal-title fw-bold text-uppercase mb-0">HỒ SƠ ĐIỂM CHI TIẾT</h5>
+                    <small class="opacity-75">
+                        Sinh viên: <span id="xd_ten" class="fw-bold">Đang tải...</span> | 
+                        MSSV: <span id="xd_mssv" class="fw-bold">---</span> | 
+                        Lớp: <span id="xd_lop" class="fw-bold">---</span>
+                    </small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-0 modal-body-scroll bg-light">
+                <table class="table table-hover table-bordered mb-0 align-middle bg-white">
+                    <thead class="bg-light text-dark small text-center sticky-top shadow-sm">
+                        <tr style="font-size: 13px;">
+                            <th width="25%" class="text-start py-3">Môn Học</th>
+                            <th width="10%">CC (10%)</th>
+                            <th width="10%">KT (H1)</th>
+                            <th width="10%">GK (H2)</th>
+                            <th width="10%">Thi (50%)</th>
+                            <th width="15%" class="bg-info-subtle">Tổng kết</th>
+                            <th width="15%">Đánh giá</th> </tr>
+                    </thead>
+                    <tbody id="xd_bang_diem">
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Đang tải dữ liệu điểm...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="modal-footer border-top p-3 bg-white d-flex justify-content-center">
+                <button type="button" class="btn btn-secondary rounded-0 fw-bold px-5" data-bs-dismiss="modal">ĐÓNG</button>
+            </div>
+       </div>
+    </div>
+</div>
+
+<script>
+    function xemDiemChiTiet(mssv, ten, lop) {
+        // 1. Cập nhật thông tin lên Header
+        document.getElementById('xd_mssv').innerText = mssv;
+        document.getElementById('xd_ten').innerText = ten;
+        document.getElementById('xd_lop').innerText = lop;
+
+        // 2. Chèn dòng Đang tải (màu xanh) vào bảng
+        const tbodyDiem = document.getElementById('xd_bang_diem');
+        tbodyDiem.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-primary fw-bold"><i class="bi bi-hourglass-split me-2"></i>Đang lấy điểm từ hệ thống...</td></tr>';
+
+        // 3. Gọi API (Dùng dấu huyền ` bao quanh link)
+        fetch(`/admin-dashboard/api-diem-sinh-vien/?maSV=${mssv}`)
+            .then(response => response.json())
+            .then(data => {
+                // Nếu báo lỗi từ Server
+                if (data.error) {
+                    tbodyDiem.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger fw-bold">Lỗi Server: ${data.error}</td></tr>`;
+                    return;
+                }
+                
+                // Nếu không có điểm
+                if (data.danh_sach_diem.length === 0) {
+                    tbodyDiem.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger fw-bold">Sinh viên này chưa có điểm môn nào!</td></tr>';
+                    return;
+                }
+                
+                // Nếu có điểm thì vẽ bảng
+                let htmlRows = '';
+                data.danh_sach_diem.forEach(diem => {
+                    htmlRows += `
+                        <tr>
+                            <td class="fw-bold small ps-3 text-dark">${diem.tenMonHoc}</td>
+                            <td class="text-center fw-semibold">${diem.diemChuyenCan !== null ? diem.diemChuyenCan : '-'}</td>
+                            <td class="text-center fw-semibold">${diem.diemKiemTra !== null ? diem.diemKiemTra : '-'}</td>
+                            <td class="text-center fw-semibold">${diem.diemGiuaKy !== null ? diem.diemGiuaKy : '-'}</td>
+                            <td class="text-center fw-semibold">${diem.diemThi !== null ? diem.diemThi : '-'}</td>
+                            <td class="text-center bg-light-subtle fw-bold fs-6 text-primary">${diem.diemTongKet !== null ? diem.diemTongKet : '-'}</td>
+                            <td class="text-center">${diem.danhGia}</td>
+                        </tr>
+                    `;
+                });
+                tbodyDiem.innerHTML = htmlRows;
+            })
+            .catch(error => {
+                tbodyDiem.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Lỗi mạng! Vui lòng tải lại trang.</td></tr>';
+            });
+    }
+</script>
+{% endblock dash_content %}

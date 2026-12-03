@@ -1,0 +1,25 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_title %}Phân hệ Giảng viên{% endblock %}
+{% block dash_content %}
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold text-primary"><i class="bi bi-list-stars me-2"></i>Lớp học đang phụ trách</h5>
+    <table class="table table-hover mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Mã Lớp</th>
+                <th>Tên Môn Học</th>
+                <th>Sĩ Số</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>LHP001</td>
+                <td>Lập trình Python</td>
+                <td>40</td>
+                <td><button class="btn btn-sm btn-outline-primary">Nhập điểm</button></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

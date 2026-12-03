@@ -1,0 +1,96 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="container-fluid p-4 bg-white">
+    <div class="row mb-4 align-items-end">
+        <div class="col">
+            <h4 class="fw-bold mb-1 text-uppercase">Kết quả học tập cá nhân</h4>
+            <div class="text-muted small">Sinh viên: <strong>{{ sv.hoTen }}</strong> | MSSV: <strong>{{ request.session.username }}</strong></div>
+        </div>
+        
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light shadow-sm">
+                <div class="small text-muted mb-1 text-uppercase fw-bold">Điểm trung bình tích lũy</div>
+                <div class="h3 fw-bold text-primary mb-0">{{ gpa }} <small class="fs-6 text-muted">/ 10</small></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light shadow-sm">
+                <div class="small text-muted mb-1 text-uppercase fw-bold">Số tín chỉ tích lũy</div>
+                <div class="h3 fw-bold text-success mb-0">{{ tong_tc_dat }} <small class="fs-6 text-muted">/ {{ tong_tc_dk }}</small></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light shadow-sm">
+                <div class="small text-muted mb-1 text-uppercase fw-bold">Xếp loại học tập</div>
+                <div class="h3 fw-bold text-warning mb-0 text-uppercase">{{ xep_loai }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive border rounded-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-dark text-white">
+                <tr class="small">
+                    <th class="ps-3 py-3" style="width: 30%">TÊN MÔN HỌC</th>
+                    <th class="text-center">TÍN CHỈ</th>
+                    <th class="text-center">CHUYÊN CẦN</th>
+                    <th class="text-center">KIỂM TRA</th>
+                    <th class="text-center">GIỮA KỲ</th>
+                    <th class="text-center">THI</th>
+                    <th class="text-center">TỔNG KẾT</th>
+                    <th class="text-center pe-3">TRẠNG THÁI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in ds_diem %}
+                <tr class="border-bottom">
+                    <td class="ps-3 py-3">
+                        <div class="fw-bold">{{ d.maLHP.maMon.tenMon }}</div>
+                        <code class="smaller text-muted">{{ d.maLHP.maLHP }}</code>
+                    </td>
+                    <td class="text-center">{{ d.maLHP.maMon.soTinChi }}</td>
+                    <td class="text-center">{{ d.diemChuyenCan }}</td>
+                    <td class="text-center">{{ d.diemKiemTra }}</td>
+                    <td class="text-center">{{ d.diemGiuaKy }}</td>
+                    <td class="text-center">{{ d.diemThi }}</td>
+                    <td class="text-center">
+                        <span class="fs-5 fw-bold {% if d.diemTongKet < 4 %}text-danger{% else %}text-primary{% endif %}">
+                            {{ d.diemTongKet }}
+                        </span>
+                    </td>
+                    <td class="text-center pe-3">
+                        {% if d.diemTongKet >= 4.0 %}
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i> ĐẠT</span>
+                        {% else %}
+                            <span class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-1"></i> HỌC LẠI</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">Chưa có dữ liệu điểm học tập.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4 p-3 bg-light rounded-3 small text-muted border-start border-3 border-secondary">
+        <strong>* Công thức tính điểm:</strong> 
+        Tổng kết = (CC × 10%) + (KT + (GK × 2)) × 40% + (Thi × 50%).
+        Học phần đạt khi điểm Tổng kết ≥ 5.0 (thang điểm 10).
+    </div>
+</div>
+
+<style>
+    /* CSS Tinh gọn */
+    .table thead th { border: none; letter-spacing: 0.5px; }
+    .table tbody tr:hover { background-color: #f8f9fa; }
+    .smaller { font-size: 0.8rem; }
+    .bg-dark { background-color: #212529 !important; }
+</style>
+{% endblock %}

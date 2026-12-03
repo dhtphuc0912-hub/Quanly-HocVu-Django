@@ -1,0 +1,145 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Quản Lý Khoa{% endblock %}
+
+{% block dash_content %}
+<div class="card border-0 rounded-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+        <h5 class="mb-0 text-dark fw-bold">Danh sách khoa</h5>
+        <button type="button" class="btn btn-success rounded-0 px-4 fw-bold" style="background-color: #198754;" data-bs-toggle="modal" data-bs-target="#modalThemKhoa" onclick="moModalThemMoi()">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="row mb-4">
+            <div class="col-md-5">
+                <form method="GET" action="">
+                    <div class="input-group">
+                        <input type="text" name="tim_kiem" class="form-control rounded-0 border" placeholder="Tìm tên khoa hoặc mã.." style="background-color: #fcfcfc;" value="{{ request.GET.tim_kiem }}">
+                        <button class="btn btn-info text-white rounded-0 px-4 fw-bold" type="submit" style="background-color: #00c0ef; border-color: #00c0ef;">
+                            Tìm kiếm
+                        </button>
+                        <a href="{% url 'quan_ly_khoa' %}" class="btn btn-outline-danger bg-white rounded-0 px-3 fw-bold border">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+    <thead class="text-dark small bg-light">
+        <tr class="text-center fw-bold">
+            <th width="8%">STT</th>
+            <th width="20%">Mã khoa</th>
+            <th class="text-start">Tên khoa</th>
+            <th width="20%">Điện thoại</th>
+            <th width="15%">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for khoa in danh_sach_khoa %}
+        <tr class="{% if not khoa.trangThai %}table-danger{% endif %}">
+            <td class="text-center text-muted">{{ forloop.counter }}</td>
+            <td class="text-center fw-bold text-dark">{{ khoa.maKhoa }}</td>
+            <td class="ps-3 fw-bold">{{ khoa.tenKhoa }}</td>
+            <td class="text-center">{{ khoa.dienThoai|default:"-" }}</td>
+            <td class="text-center p-2">
+                <div class="d-flex justify-content-center gap-1">
+                    <button type="button" class="btn btn-primary rounded-0 px-3 py-1 fw-bold small" 
+                            style="background-color: #004a99; border: none; min-width: 60px;"
+                            data-bs-toggle="modal" data-bs-target="#modalThemKhoa"
+                            onclick="moModalSua('{{ khoa.maKhoa }}', '{{ khoa.tenKhoa }}', '{{ khoa.dienThoai|default:'' }}')">
+                        Sửa
+                    </button>
+                    
+                    <form method="POST" action="" class="m-0 p-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action_type" value="delete">
+                        <input type="hidden" name="ma_khoa" value="{{ khoa.maKhoa }}">
+                        
+                        {% if khoa.trangThai %}
+                            <button type="submit" class="btn btn-danger rounded-0 px-3 py-1 fw-bold small" 
+                                    style="background-color: #dc3545; border: none; min-width: 60px;">
+                                Ẩn
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-success rounded-0 px-3 py-1 fw-bold small" 
+                                    style="background-color: #198754; border: none; min-width: 60px;">
+                                Hiện
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu!</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalThemKhoa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold">Thêm mới thông tin khoa</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" id="action_type" value="add">
+                
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Mã khoa *</label>
+                        <input type="text" class="form-control rounded-0 border" name="ma_khoa" id="in_ma_khoa" placeholder="VD: CNTT" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Tên khoa *</label>
+                        <input type="text" class="form-control rounded-0 border" name="ten_khoa" id="in_ten_khoa" placeholder="VD: Công nghệ thông tin" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Số điện thoại liên hệ</label>
+                        <input type="text" class="form-control rounded-0 border" name="dien_thoai" id="in_dien_thoai" placeholder="Nhập SĐT Khoa...">
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 d-flex justify-content-start">
+                    <button type="submit" class="btn btn-info text-white rounded-0 px-4 fw-bold shadow-sm" style="background-color: #00c0ef; border-color: #00c0ef;">Lưu thông tin</button>
+                    <button type="button" class="btn btn-danger rounded-0 px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Huỷ bỏ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function moModalThemMoi() {
+        document.querySelector('#modalThemKhoa .modal-title').innerText = "Thêm mới thông tin khoa";
+        document.getElementById('action_type').value = "add";
+        
+        document.getElementById('in_ma_khoa').readOnly = false;
+        document.getElementById('in_ma_khoa').value = "";
+        document.getElementById('in_ten_khoa').value = "";
+        document.getElementById('in_dien_thoai').value = "";
+    }
+
+    function moModalSua(maKhoa, tenKhoa, dienThoai) {
+        document.querySelector('#modalThemKhoa .modal-title').innerText = "Cập nhật thông tin khoa";
+        document.getElementById('action_type').value = "edit";
+        
+        document.getElementById('in_ma_khoa').value = maKhoa;
+        document.getElementById('in_ma_khoa').readOnly = true; // Khóa không cho sửa Mã
+        
+        document.getElementById('in_ten_khoa').value = tenKhoa;
+        document.getElementById('in_dien_thoai').value = dienThoai;
+    }
+</script>
+{% endblock dash_content %}

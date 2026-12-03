@@ -1,0 +1,103 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold m-0 text-uppercase">Danh Sách Lớp Học Phần</h4>
+        <div class="badge bg-info text-white p-2 px-3 rounded-pill shadow-sm">
+            Đang học: {{ soluong }} lớp
+        </div>
+    </div>
+
+    <div class="alert bg-white border-start border-primary border-4 shadow-sm mb-4 py-3">
+        <i class="bi bi-calendar-check me-2 text-primary"></i>
+        <strong>Học kỳ hiện tại:</strong> Học kỳ 2 (2025-2026)
+    </div>
+
+    <div class="row g-4">
+        {% for item in ds_lhp %}
+        <div class="col-xl-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm custom-card">
+                <div class="card-header border-0 p-3 ps-4 {% if forloop.counter|divisibleby:2 %}bg-success{% else %}bg-primary{% endif %} text-white">
+                    <div class="small opacity-75 fw-bold">MÃ LHP: {{ item.maLHP }}</div>
+                    <h5 class="mb-0 fw-bold">{{ item.maMon.tenMon }}</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="gv-avatar me-3 shadow-sm {% if forloop.counter|divisibleby:2 %}bg-success{% else %}bg-primary{% endif %}">
+                            {{ item.maGV.hoTen|slice:":1" }}
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">{{ item.maGV.hocVi }}. {{ item.maGV.hoTen }}</div>
+                            <small class="text-muted"><i class="bi bi-envelope me-1"></i>{{ item.maGV.email|default:"Chưa cập nhật" }}</small>
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 g-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Số tín chỉ:</small>
+                            <span class="fw-bold text-dark">{{ item.maMon.soTinChi }} Tín chỉ</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Trạng thái:</small>
+                            {% if item.daKhoaDiem %}
+                            <span class="badge bg-secondary-subtle text-secondary border">Đã chốt điểm</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success border animate-pulse">Đang diễn ra</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Khoa phụ trách:</small>
+                            <span class="fw-bold">{{ item.maMon.maKhoa.tenKhoa }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white border-0 p-4 pt-0">
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ item.maGV.email }}" class="btn btn-outline-dark rounded-pill fw-bold btn-sm">
+                            <i class="bi bi-chat-dots me-2"></i>LIÊN HỆ GIẢNG VIÊN
+                        </a>
+                        <a href="{% url 'xem_ket_qua_hoc_tap' %}" class="btn btn-link btn-sm text-decoration-none text-muted">Xem điểm môn này</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="100" class="opacity-25 mb-3">
+            <p class="text-muted">Chưa có lớp học phần nào được mở cho lớp của bạn.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .custom-card { border-radius: 15px; transition: all 0.3s ease; }
+    .custom-card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    
+    .gv-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    /* Hiệu ứng nháy nhẹ cho lớp đang diễn ra */
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}

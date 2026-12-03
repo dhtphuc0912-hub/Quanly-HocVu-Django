@@ -1,0 +1,129 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Hồ Sơ Giảng Viên & Bảo Mật{% endblock %}
+
+{% block dash_content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-0 border-start border-4 border-{{ message.tags }}" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row">
+    <div class="col-xl-4 col-lg-5 mb-4">
+        <div class="card border-0 shadow-sm rounded-0 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ giang_vien.hoTen|urlencode }}&background=0d6efd&color=fff&size=120" class="rounded-circle shadow-sm" alt="Avatar">
+                </div>
+                <h5 class="fw-bold text-dark mb-1">{{ giang_vien.hocVi|default_if_none:"" }} {{ giang_vien.hoTen }}</h5>
+                <p class="text-muted mb-3">Giảng viên</p>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Khoa {{ giang_vien.maKhoa.tenKhoa|default_if_none:"Chưa cập nhật" }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7 mb-4">
+        <div class="card border-0 shadow-sm rounded-0 h-100">
+            <div class="card-header bg-white p-0 border-bottom">
+                <ul class="nav nav-tabs border-0" id="profileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold text-dark px-4 py-3 border-0" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Thông tin cá nhân</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold text-secondary px-4 py-3 border-0" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab"><i class="bi bi-shield-lock-fill me-2"></i>Đổi mật khẩu</button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="tab-content" id="profileTabsContent">
+                    
+                    <div class="tab-pane fade show active" id="info" role="tabpanel">
+                        <h6 class="fw-bold text-dark mb-4 text-uppercase" style="font-size: 13px;">Thông tin liên hệ & Công tác</h6>
+                        
+                        <form action="" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_profile"> 
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Mã Giảng Viên</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.maGV }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Họ và Tên</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.hoTen }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Học vị</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.hocVi|default_if_none:"" }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Quốc tịch</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.quocTich|default_if_none:"" }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Khoa</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.maKhoa|default_if_none:"" }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Lớp chủ nhiệm</label>
+                                    <div class="form-control bg-light border-0 text-muted">{{ giang_vien.maLopChuNhiem|default_if_none:"" }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Email liên hệ <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control border-primary" name="email" value="{{ giang_vien.email|default_if_none:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control border-primary" name="soDienThoai" value="{{ giang_vien.soDienThoai|default_if_none:'' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary rounded-0 fw-bold px-4 shadow-sm">
+                                    <i class="bi bi-save me-2"></i> LƯU THAY ĐỔI
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="security" role="tabpanel">
+    <h6 class="fw-bold text-dark mb-4 text-uppercase" style="font-size: 13px;">Cập nhật mật khẩu mới</h6>
+    
+    <form action="{% url 'doi_mat_khau_giang_vien' %}" method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Mật khẩu hiện tại</label>
+            <input type="password" class="form-control rounded-0" name="old_password" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Mật khẩu mới</label>
+            <input type="password" class="form-control rounded-0" name="new_password" placeholder="Tối thiểu 8 ký tự" required>
+        </div>
+        
+        <div class="mb-4">
+            <label class="form-label small fw-bold">Nhập lại mật khẩu mới</label>
+            <input type="password" class="form-control rounded-0" name="confirm_password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-danger rounded-0 fw-bold px-4 shadow-sm">
+            <i class="bi bi-shield-lock me-2"></i> CẬP NHẬT MẬT KHẨU
+        </button>
+    </form>
+</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Hồ Sơ Sinh Viên & Bảo Mật{% endblock %}
+
+{% block dash_content %}
+<div class="row">
+    {% if messages %}
+    <div id="message-container" class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm border-0 mb-4"
+            role="alert">
+            <div class="d-flex align-items-center">
+                <i
+                    class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %} me-2"></i>
+                <div>{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="col-xl-4 col-lg-5 mb-4">
+        <div
+            class="card profile-card shadow-sm text-center p-4 bg-white border-top border-primary border-5">
+            <div class="mb-3 position-relative d-inline-block">
+                <img src="https://ui-avatars.com/api/?name={{ sv.hoTen }}&background=0d6efd&color=fff&size=128"
+                    class="rounded-circle shadow-sm border border-4 border-white"
+                    alt="Avatar">
+                <span
+                    class="position-absolute bottom-0 end-0 badge rounded-pill {% if sv.trangThai %}bg-success{% else %}bg-danger{% endif %} border border-2 border-white p-2"></span>
+            </div>
+
+            <h4 class="fw-bold text-dark mb-0 text-uppercase">{{ sv.hoTen }}
+            </h4>
+            <p class="text-primary fw-bold small mb-3">MSSV:
+                {{ sv.maSV.username }}</p>
+
+            <div class="d-flex flex-column gap-2 mb-4 text-start">
+                <div class="p-2 bg-light rounded-3 border">
+                    <small class="text-muted d-block">Lớp hành chính</small>
+                    <span class="fw-bold">{{ sv.maLop.tenLop }}</span>
+                </div>
+            </div>
+
+            <div class="text-start border-top pt-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box me-3 text-primary"><i
+                            class="bi bi-mortarboard fs-4"></i></div>
+                    <div>
+                        <div class="small text-muted">Bậc đào tạo</div>
+                        <div class="fw-bold">Cao đẳng chính quy</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box me-3 text-primary"><i
+                            class="bi bi-building-check fs-4"></i></div>
+                    <div>
+                        <div class="small text-muted">Khoa</div>
+                        <div class="fw-bold">{{ sv.maLop.maKhoa.tenKhoa }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7 mb-4">
+        <div class="card shadow-sm h-100 bg-white">
+            <div class="card-header bg-transparent p-0 border-bottom">
+                <ul class="nav nav-tabs border-0" id="studentTab"
+                    role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active fw-bold py-3"
+                            id="info-tab" data-bs-toggle="tab"
+                            data-bs-target="#info" type="button">
+                            <i class="bi bi-person-vcard me-2"></i>LÝ LỊCH CHI
+                            TIẾT
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold py-3" id="pass-tab"
+                            data-bs-toggle="tab" data-bs-target="#password"
+                            type="button">
+                            <i class="bi bi-shield-lock me-2"></i>BẢO MẬT
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="info">
+                        <h6
+                            class="text-primary fw-bold mb-3 border-bottom pb-2">
+                            <i class="bi bi-person-badge me-2"></i>THÔNG TIN
+                            ĐỊNH DANH
+                        </h6>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Họ và
+                                    tên</label>
+                                <div class="fw-bold fs-6">{{ sv.hoTen }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Mã số
+                                    sinh viên (MSSV)</label>
+                                <div class="fw-bold fs-6 text-primary">
+                                    {{ sv.maSV.username }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Ngày
+                                    sinh</label>
+                                <div class="fw-bold">
+                                    {{ sv.ngaySinh|date:"d/m/Y" }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Giới
+                                    tính</label>
+                                <div class="fw-bold">
+                                    {{ sv.gioiTinh|default:"Chưa cập nhật" }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Số
+                                    CMND/CCCD</label>
+                                <div class="fw-bold">
+                                    {{ sv.soCMND|default:"Chưa cập nhật" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6
+                            class="text-primary fw-bold mb-3 border-bottom pb-2 mt-4">
+                            <i class="bi bi-mortarboard me-2"></i>THÔNG TIN ĐÀO
+                            TẠO
+                        </h6>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Lớp hành
+                                    chính</label>
+                                <div class="fw-bold">{{ sv.maLop.tenLop }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Khoa
+                                    quản lý</label>
+                                <div class="fw-bold">
+                                    {{ sv.maLop.maKhoa.tenKhoa }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Bậc đào
+                                    tạo</label>
+                                <div class="fw-bold">Cao đẳng chính quy</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Hình
+                                    thức đào tạo</label>
+                                <div class="fw-bold text-success">Tín chỉ</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-muted d-block">Trạng
+                                    thái học tập</label>
+                                <span
+                                    class="badge {% if sv.trangThai %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} border">
+                                    {% if sv.trangThai %}Đang học{% else %}Tạm
+                                    dừng/Nghỉ học{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <h6
+                            class="text-primary fw-bold mb-3 border-bottom pb-2 mt-4">
+                            <i class="bi bi-geo-alt me-2"></i>LIÊN LẠC & TẠM TRÚ
+                        </h6>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Email cá
+                                    nhân</label>
+                                <div class="fw-bold">
+                                    {{ sv.email|default:"Chưa cập nhật" }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Số điện
+                                    thoại</label>
+                                <div class="fw-bold">
+                                    {{ sv.soDienThoai|default:"Chưa cập nhật" }}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="small text-muted d-block">Địa chỉ
+                                    thường trú</label>
+                                <div class="fw-bold">
+                                    {{ sv.diaChi|default:"Chưa cập nhật" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="alert alert-light border d-flex align-items-center mt-5 mb-0">
+                            <i
+                                class="bi bi-info-circle-fill text-warning fs-5 me-3"></i>
+                            <div class="small text-muted">
+                                Dữ liệu được cập nhật từ hệ thống quản lý học
+                                vụ. Mọi yêu cầu chỉnh sửa thông tin pháp lý vui
+                                lòng nộp đơn tại <strong>Phòng Đào tạo</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="password">
+                        <h6 class="text-primary fw-bold mb-4"><i
+                                class="bi bi-shield-lock me-2"></i>Đổi mật khẩu
+                            tài khoản</h6>
+                        <form action="{% url 'doi_mat_khau' %}" method="POST"
+                            style="max-width: 400px;">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Mật khẩu
+                                    hiện tại</label>
+                                <input type="password" name="old_pass"
+                                    class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Mật khẩu
+                                    mới</label>
+                                <input type="password" name="new_pass"
+                                    class="form-control"
+                                    placeholder="Tối thiểu 8 ký tự" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Xác nhận
+                                    mật khẩu mới</label>
+                                <input type="password" name="confirm_pass"
+                                    class="form-control" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary fw-bold px-4">
+                                <i class="bi bi-check2-circle me-2"></i>CẬP NHẬT
+                                NGAY
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block dash_title %}Thống Kê Báo Cáo Kết Quả Học Tập{% endblock %}
+
+{% block dash_content %}
+<div class="card border-0 shadow-sm rounded-0 mb-4 border-start border-4 border-primary">
+    <div class="card-body p-4">
+        <form class="row align-items-end g-3" method="GET" action="{% url 'thong_ke_diem' %}">
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-muted text-uppercase mb-1">Chọn lớp học phần để phân tích</label>
+                <select class="form-select rounded-0 border fw-bold text-dark" name="ma_lhp">
+                    {% for lop in danh_sach_lhp %}
+                        <option value="{{ lop.pk }}" {% if lhp_chon == lop.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ lop.pk }} - {{ lop.maMon.tenMon|default:"Chưa rõ môn" }}
+                        </option>
+                    {% empty %}
+                        <option value="">Chưa có lớp học phần nào</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 rounded-0 fw-bold shadow-sm">
+                    <i class="bi bi-bar-chart-line-fill me-2"></i> TÍNH TOÁN
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-0 h-100 bg-primary text-white p-3">
+            <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.8;">Sĩ số lớp</h6>
+            <h3 class="fw-bold mb-0">{{ stats.si_so }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-0 h-100 bg-success text-white p-3">
+            <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.8;">Sinh viên đạt</h6>
+            <h3 class="fw-bold mb-0">{{ stats.dat }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-0 h-100 bg-danger text-white p-3">
+            <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.8;">Học lại (Dưới 4.0)</h6>
+            <h3 class="fw-bold mb-0">{{ stats.rot }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-0 h-100 bg-info text-white p-3">
+            <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.8;">Tỉ lệ qua môn</h6>
+            <h3 class="fw-bold mb-0">{{ stats.ti_le_qua }}%</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm rounded-0 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-star-fill me-2 text-warning"></i>Bảng Xếp Hạng - Top 5 Sinh Viên Có Điểm Cao Nhất</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush rounded-0">
+                    {% for diem in top_sv %}
+                    <li class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ diem.maSV.id }} - {{ diem.maSV.hoTen }}</div>
+                            <small class="text-muted">Tổng kết: <strong class="text-danger">{{ diem.diemTongKet }}</strong></small>
+                        </div>
+                        <span class="badge bg-warning text-dark rounded-pill">Top {{ forloop.counter }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item p-4 text-center text-muted">
+                        Lớp học phần này chưa có dữ liệu điểm để xếp hạng.
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

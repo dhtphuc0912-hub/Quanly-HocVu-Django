@@ -1,0 +1,227 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* CSS Tối ưu cho bảng nhập điểm kiểu Excel */
+    .table-diem thead th {
+        background-color: #f8f9fc;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+    
+    /* Ô nhập điểm tàng hình, chỉ hiện viền khi Click */
+    .input-diem {
+        width: 100%;
+        min-width: 60px;
+        text-align: center;
+        border: 2px solid transparent;
+        background-color: transparent;
+        font-weight: 700;
+        color: #0d6efd;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+    .input-diem:hover {
+        background-color: #eaf2ff;
+    }
+    .input-diem:focus {
+        border-color: #0d6efd;
+        background-color: #fff;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, .15);
+    }
+    /* Chặn mũi tên tăng giảm số của thẻ input number */
+    .input-diem::-webkit-outer-spin-button,
+    .input-diem::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    
+    .table-container {
+        max-height: 65vh; /* Cuộn dọc nếu lớp quá đông */
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block dash_title %}Nhập Điểm Lớp Học Phần{% endblock %}
+
+{% block dash_content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-0 border-start border-4 border-{{ message.tags }}" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="card border-0 shadow-sm rounded-0 mb-4 border-top border-4 border-primary">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-2">LHP: {{ lhp.pk }}</span>
+                    <span class="badge bg-success text-white"><i class="bi bi-unlock-fill me-1"></i>Đang mở nhập điểm</span>
+                </div>
+                <h4 class="fw-bold text-dark mb-1">{{ lhp.maMon.tenMon|default:"Đang cập nhật môn học" }}</h4>
+                <p class="text-muted mb-0 fw-bold">Sĩ số: {{ si_so }} Sinh viên</p>
+            </div>
+            <div class="col-md-5 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+                <a href="{% url 'xuat_excel_diem' lhp_id=lhp.pk %}" class="btn btn-success fw-bold rounded-0 shadow-sm">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Xuất danh sách Excel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-0">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <div class="input-group" style="width: 300px;">
+            <span class="input-group-text bg-light border-end-0 rounded-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0 rounded-0 bg-light" placeholder="Tìm sinh viên...">
+        </div>
+        <small class="text-danger fst-italic fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>Hệ thống tự động tính điểm tổng kết</small>
+    </div>
+    
+    <form method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="maLHP" value="{{ lhp.pk }}">
+        
+        <div class="card-body p-0 table-container">
+            <table class="table table-hover table-bordered mb-0 align-middle table-diem">
+                <thead>
+                    <tr class="text-center">
+                        <th width="5%">STT</th>
+                        <th width="12%">MSSV</th>
+                        <th class="text-start">Họ Tên Sinh Viên</th>
+                        <th width="8%">CC (10%)</th>
+                        <th width="8%">KT (H1)</th>
+                        <th width="8%">GK (H2)</th>
+                        <th width="8%">Thi (50%)</th>
+                        <th width="10%" class="bg-info-subtle">Tổng kết</th>
+                        <th width="12%">Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    
+                    {% for diem in danh_sach_diem %}
+                    <tr class="diem-row">
+                        <td class="text-center text-muted">{{ forloop.counter }}</td>
+                        <td class="text-center fw-bold">{{ diem.maSV.pk }}</td>
+                        <td class="fw-bold ps-3">
+                            {{ diem.maSV.hoTen }}
+                            <input type="hidden" name="maSV[]" value="{{ diem.maSV.pk }}">
+                        </td>
+                        <td class="p-0"><input type="number" step="0.1" min="0" max="10" name="cc[]" class="input-diem val-cc" value="{{ diem.diemChuyenCan|default_if_none:'' }}"></td>
+                        <td class="p-0"><input type="number" step="0.1" min="0" max="10" name="kt[]" class="input-diem val-kt" value="{{ diem.diemKiemTra|default_if_none:'' }}"></td>
+                        <td class="p-0"><input type="number" step="0.1" min="0" max="10" name="gk[]" class="input-diem val-gk" value="{{ diem.diemGiuaKy|default_if_none:'' }}"></td>
+                        <td class="p-0"><input type="number" step="0.1" min="0" max="10" name="thi[]" class="input-diem val-thi" value="{{ diem.diemThi|default_if_none:'' }}"></td>
+                        
+                        <td class="text-center bg-light fw-bold fs-6 val-tk text-muted">{{ diem.diemTongKet|default_if_none:"---" }}</td>
+                        <td class="text-center"><span class="badge bg-secondary badge-status rounded-0 w-100">CHƯA XONG</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted p-4">Chưa có sinh viên nào trong danh sách lớp này.</td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card-footer bg-light p-4 border-top d-flex justify-content-between align-items-center">
+            <div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="checkXacNhan" name="chot_diem">
+                    <label class="form-check-label text-danger fw-bold" for="checkXacNhan">
+                        Xác nhận Khóa và Nộp bảng điểm (Sau khi nộp sẽ không thể tự sửa)
+                    </label>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="#" class="btn btn-outline-secondary rounded-0 fw-bold px-4">QUAY LẠI</a>
+                <button type="submit" class="btn btn-primary rounded-0 fw-bold px-5 shadow-sm">
+                    <i class="bi bi-save me-2"></i>LƯU BẢNG ĐIỂM
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ block.super }}
+<script>
+    // SCRIPT TÍNH ĐIỂM TỰ ĐỘNG THEO TỪNG DÒNG
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('.diem-row').forEach(row => {
+            const inputs = row.querySelectorAll('.input-diem');
+            const tkOutput = row.querySelector('.val-tk');
+            const statusBadge = row.querySelector('.badge-status');
+
+            function calculateGrades() {
+                // Lấy giá trị, nếu ô trống thì gán NaN
+                let cc = parseFloat(row.querySelector('.val-cc').value);
+                let kt = parseFloat(row.querySelector('.val-kt').value);
+                let gk = parseFloat(row.querySelector('.val-gk').value);
+                let thi = parseFloat(row.querySelector('.val-thi').value);
+
+                // Kiểm tra nếu 1 trong 4 cột chưa nhập thì hiển thị CHƯA XONG
+                if (isNaN(cc) || isNaN(kt) || isNaN(gk) || isNaN(thi)) {
+                    tkOutput.innerText = "---";
+                    tkOutput.className = "text-center bg-light fw-bold fs-6 val-tk text-muted";
+                    statusBadge.className = "badge bg-secondary badge-status rounded-0 w-100";
+                    statusBadge.innerText = "CHƯA XONG";
+                    return;
+                }
+
+                // Tính điểm quá trình: (Kiểm tra hệ số 1 + Giữa kỳ hệ số 2) / 3
+                let diemQuaTrinh = (kt + (gk * 2)) / 3;
+                
+                // Tính tổng kết: CC(10%) + DQT(40%) + Thi(50%)
+                let tongKet = (cc * 0.1) + (diemQuaTrinh * 0.4) + (thi * 0.5);
+                
+                // Làm tròn 1 chữ số thập phân
+                tongKet = Math.round(tongKet * 10) / 10;
+
+                tkOutput.innerText = tongKet.toFixed(1);
+
+                // Đánh giá Đạt / Rớt (Dưới 4.0 là rớt)
+                if (tongKet >= 4.0) {
+                    statusBadge.className = "badge bg-success badge-status rounded-0 w-100";
+                    statusBadge.innerText = "ĐẠT";
+                    tkOutput.className = "text-center bg-info-subtle fw-bold text-primary fs-6 val-tk";
+                } else {
+                    statusBadge.className = "badge bg-danger badge-status rounded-0 w-100";
+                    statusBadge.innerText = "HỌC LẠI";
+                    tkOutput.className = "text-center bg-danger-subtle fw-bold text-danger fs-6 val-tk";
+                }
+            }
+
+            // Gắn sự kiện: Cứ gõ phím vào ô điểm là tự động tính lại ngay lập tức
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateGrades);
+                
+                // UX nâng cao: Khi focus vào ô, bôi đen sẵn số cũ để gõ số mới đè lên luôn (giống Excel)
+                input.addEventListener('focus', function() {
+                    this.select();
+                });
+            });
+            
+            // Chạy tính toán lần đầu khi load trang
+            calculateGrades();
+        });
+    });
+</script>
+{% endblock %}
